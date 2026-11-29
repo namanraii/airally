@@ -66,6 +66,9 @@ class GeminiClient:
                 "response_mime_type": "application/json",
                 "response_schema": schema,
                 "max_output_tokens": max_output_tokens,
+                # Flash thinking tokens were consuming the output budget and
+                # returning prose, so the verifier fell back to rules.
+                "thinking_config": {"thinking_budget": 0},
             },
         )
         text = str(getattr(response, "text", "") or "")
