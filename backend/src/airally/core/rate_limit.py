@@ -25,6 +25,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        """Why: static files stay unlimited, and plan or chat routes get the tighter bucket."""
         kind = _kind(request.url.path)
         if kind is None:
             return await call_next(request)

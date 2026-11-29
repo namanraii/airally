@@ -2,7 +2,7 @@
 
 | Criterion | Evidence |
 |---|---|
-| Code quality | `api / services / domain / providers / ai`, `mypy --strict`, ruff, tsc strict, eslint jsx-a11y, ADRs, this map |
+| Code quality | `api / services / domain / providers / ai`, `mypy --strict`, ruff, tsc strict, eslint jsx-a11y, ADRs, `scripts/check_shape.py` (250-line files, 40-line functions, why-docstrings) |
 | Problem alignment | README traceability table, About section, features for family, community, routine, indoor lab, impact |
 | Security | `docs/SECURITY.md`, extra=forbid models, security-header tests, guardrails, non-root image, no PII store |
 | Efficiency | TTL caches, single-flight test, one successful model call per plan, gzip, no web fonts |

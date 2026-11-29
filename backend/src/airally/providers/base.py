@@ -27,16 +27,22 @@ class Place(BaseModel):
 class AirProvider(Protocol):
     """Why: the plan can swap a live feed for a fake without changing the service."""
 
-    async def hourly(self, lat: float, lon: float) -> Series: ...
+    async def hourly(self, lat: float, lon: float) -> Series:
+        """Why: callers pass rounded coordinates and receive typed hours, not a vendor payload."""
+        ...
 
 
 class WeatherProvider(Protocol):
     """Why: weather is optional, so it has its own port and its own failure mode."""
 
-    async def hourly(self, lat: float, lon: float) -> Series: ...
+    async def hourly(self, lat: float, lon: float) -> Series:
+        """Why: a weather miss must not take the pollutant series down with it."""
+        ...
 
 
 class Geocoder(Protocol):
     """Why: city search stays behind a protocol so tests never call the network."""
 
-    async def search(self, query: str) -> list[Place]: ...
+    async def search(self, query: str) -> list[Place]:
+        """Why: the query is already length-capped by the route before it reaches a provider."""
+        ...

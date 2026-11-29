@@ -10,6 +10,7 @@ class SafeFormatter(logging.Formatter):
     """Why: a formatter that drops unknown extras cannot leak a body someone attached later."""
 
     def format(self, record: logging.LogRecord) -> str:
+        """Why: the log line is built from an allow-list, so a new extra cannot become a field."""
         payload: dict[str, object] = {"level": record.levelname, "event": record.getMessage()[:160]}
         for key in _FIELDS:
             if hasattr(record, key):

@@ -69,6 +69,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
     """Why: logs need a request id, a path, and a latency, and nothing about the person."""
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        """Why: the id is minted here so later logs and the error envelope share it."""
         request.state.request_id = uuid.uuid4().hex[:16]
         started = time.monotonic()
         response = await call_next(request)
@@ -94,6 +95,7 @@ class BodyLimitMiddleware(BaseHTTPMiddleware):
         self._max_bytes = max_bytes
 
     async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        """Why: the limit is applied before the body is read, so a large payload is never parsed."""
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > self._max_bytes:
             return JSONResponse(

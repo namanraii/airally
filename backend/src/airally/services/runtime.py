@@ -90,6 +90,7 @@ class Services:
         hit = self.plan_cache.contains(key)
 
         async def load() -> PlanResponse:
+            """Why: the cache stores the built plan, and a hit rewrites only the cache flag."""
             return await self._build(request, lat, lon, scale, key)
 
         response = await self.plan_cache.get_or_load(key, load)
@@ -190,6 +191,7 @@ class _DownModel:
         max_output_tokens: int,
         timeout_s: float,
     ) -> T:
+        """Why: raising a timeout sends the advisor down the rule path instead of inventing text."""
         self.calls += 1
         raise TimeoutError("llm_unconfigured")
 
@@ -202,6 +204,7 @@ class _DownModel:
         max_output_tokens: int,
         timeout_s: float,
     ) -> AsyncIterator[ChatEvent]:
+        """Why: chat uses the same unconfigured signal so it cannot claim a model wrote the reply."""
         raise TimeoutError("llm_unconfigured")
 
 

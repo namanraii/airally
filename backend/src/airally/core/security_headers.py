@@ -21,6 +21,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
+        """Why: every response, including errors and files, leaves with the same headers."""
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = _CSP
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"

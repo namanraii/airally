@@ -28,7 +28,9 @@ class LLMClient(Protocol):
         schema: type[T],
         max_output_tokens: int,
         timeout_s: float,
-    ) -> T: ...
+    ) -> T:
+        """Why: the model returns a schema, and the caller fills every number afterwards."""
+        ...
 
     def chat_stream(
         self,
@@ -38,4 +40,6 @@ class LLMClient(Protocol):
         tools: list[ToolSpec],
         max_output_tokens: int,
         timeout_s: float,
-    ) -> AsyncIterator[ChatEvent]: ...
+    ) -> AsyncIterator[ChatEvent]:
+        """Why: chat can stream tokens, while the tools stay on the server."""
+        ...

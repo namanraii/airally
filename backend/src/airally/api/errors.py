@@ -19,15 +19,18 @@ def register_errors(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def app_error(request: Request, exc: AppError) -> JSONResponse:
+        """Why: a known failure keeps its code and never grows a stack trace."""
         return _body(exc.status, exc.code, exc.message, _request_id(request), exc.details)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+        """Why: a bad field gets a short hint instead of Pydantic's raw error list."""
         details = [_detail(err) for err in exc.errors()]
         return _body(422, "VALIDATION", "Check the highlighted fields.", _request_id(request), details)
 
     @app.exception_handler(Exception)
     async def unhandled(request: Request, exc: Exception) -> JSONResponse:
+        """Why: an unexpected error stays a generic 500, with the request id as the only detail."""
         del exc
         return _body(500, "INTERNAL", "Something went wrong.", _request_id(request), [])
 

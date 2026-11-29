@@ -3,7 +3,16 @@
 from datetime import datetime
 
 from airally.domain.aqi import compute_aqi
-from airally.domain.models import AqiResult, HourPoint, PlanFacts, StagnationResult, WindowChoice
+from airally.domain.models import (
+    ActionView,
+    AqiResult,
+    Category,
+    HourPoint,
+    PlanFacts,
+    StagnationResult,
+    TimeBlock,
+    WindowChoice,
+)
 from airally.domain.routine import build_routine
 from airally.domain.stagnation import smog_trap, smog_trap_hour
 from airally.domain.windows import best_and_worst
@@ -45,38 +54,61 @@ def compose_facts(
     country: str,
 ) -> PlanFacts:
     """Why: one function turns hours and a profile into the fact sheet the model may see."""
+    past, future = _horizon(hours, now)
+    aqi = compute_aqi(**_averages(past, scale), scale=scale)
+    category, value = aqi.category, aqi.value
+    if not aqi.valid or category is None or value is None:
+        raise ValueError("aqi_unavailable")
+    return _plan_facts(future, category, value, aqi.dominant_pollutant, profile, language, scale, label, country)
+
+
+def air_snapshot(
+    hours: list[HourPoint], *, now: datetime, scale: str
+) -> tuple[AqiResult, StagnationResult, dict[str, WindowChoice], list[HourPoint]]:
+    """Why: the fast air route reuses the same hours, index, and windows as the plan."""
+    past, future = _horizon(hours, now)
+    aqi = compute_aqi(**_averages(past, scale), scale=scale)
+    return aqi, _smog(future), _windows(future), future
+
+
+def _horizon(hours: list[HourPoint], now: datetime) -> tuple[list[HourPoint], list[HourPoint]]:
     index = nearest_index(hours, now)
     past = hours[max(0, index - 23) : index + 1]
     future = hours[index : index + 48] or hours[-1:]
-    aqi = compute_aqi(**_averages(past, scale), scale=scale)
-    if not aqi.valid or aqi.category is None or aqi.value is None:
-        raise ValueError("aqi_unavailable")
+    return past, future
+
+
+def _plan_facts(
+    future: list[HourPoint],
+    category: Category,
+    value: int,
+    pollutant: str | None,
+    profile: Profile,
+    language: str,
+    scale: str,
+    label: str,
+    country: str,
+) -> PlanFacts:
     pm_now = _current_pm(future)
     smog = _smog(future)
     windows = _windows(future)
     usual_pm = _pm_at(future, profile.usual_exercise_hour, pm_now)
-    actions = chosen_actions(profile, aqi.category.severity, pm_now, smog.level, windows, language, usual_pm)
+    actions = chosen_actions(profile, category.severity, pm_now, smog.level, windows, language, usual_pm)
     return PlanFacts(
         location_label=label,
         country=country,
         scale=scale,
-        aqi_value=aqi.value,
-        aqi_category=aqi.category.label_hi if language == "hi" else aqi.category.label,
-        aqi_severity=aqi.category.severity,
-        dominant_pollutant=_pollutant_name(aqi.dominant_pollutant),
+        aqi_value=value,
+        aqi_category=category.label_hi if language == "hi" else category.label,
+        aqi_severity=category.severity,
+        dominant_pollutant=_pollutant_name(pollutant),
         smog_trap_index=None if smog.index is None else round(smog.index, 1),
         smog_trap_level=smog.level,
         pm25_trend=smog.trend,
         pm25_now=round(pm_now, 1),
         windows=windows,
         actions=actions,
-        routine_today=build_routine(
-            exercise=windows.get("exercise"),
-            ventilation=windows.get("ventilation"),
-            commute=windows.get("commute"),
-            avoid=windows.get("avoid"),
-            action_ids=ids_by_kind(actions, load_knowledge().actions),
-        ),
+        routine_today=_routine(windows, actions),
         routine_tomorrow_summary_key="tomorrow_ready",
         household=members(profile),
         confidence_label=_text("confidence_label", language),
@@ -86,15 +118,14 @@ def compose_facts(
     )
 
 
-def air_snapshot(
-    hours: list[HourPoint], *, now: datetime, scale: str
-) -> tuple[AqiResult, StagnationResult, dict[str, WindowChoice], list[HourPoint]]:
-    """Why: the fast air route reuses the same hours, index, and windows as the plan."""
-    index = nearest_index(hours, now)
-    past = hours[max(0, index - 23) : index + 1]
-    future = hours[index : index + 48] or hours[-1:]
-    aqi = compute_aqi(**_averages(past, scale), scale=scale)
-    return aqi, _smog(future), _windows(future), future
+def _routine(windows: dict[str, WindowChoice], actions: list[ActionView]) -> list[TimeBlock]:
+    return build_routine(
+        exercise=windows.get("exercise"),
+        ventilation=windows.get("ventilation"),
+        commute=windows.get("commute"),
+        avoid=windows.get("avoid"),
+        action_ids=ids_by_kind(actions, load_knowledge().actions),
+    )
 
 
 def choose_scale(country: str, requested: str | None) -> str:

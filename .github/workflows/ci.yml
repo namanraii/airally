@@ -22,4 +22,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sh scripts/check_repo_size.sh
+      - run: sh scripts/check_repo_size.sh && python3 scripts/check_shape.py
