@@ -11,6 +11,7 @@ from airally.ai.verifier import verify
 from airally.domain.models import PlanFacts
 
 _REPAIR = "\nThe previous output failed validation. Use only slots and known action ids.\n"
+_FAULTS = (TimeoutError, RuntimeError, ValueError, OSError)
 
 
 class Advisor:
@@ -53,5 +54,5 @@ class Advisor:
                 timeout_s=self._timeout_s,
             )
             return verify(raw, facts, slots)
-        except Exception:
+        except _FAULTS:
             return None

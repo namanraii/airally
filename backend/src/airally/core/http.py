@@ -31,7 +31,7 @@ class ResilientClient:
         for attempt in range(self._retries + 1):
             try:
                 return await self._once(url, params)
-            except Exception as exc:
+            except (httpx.HTTPError, UpstreamError, OSError, TimeoutError, ValueError) as exc:
                 last = exc
                 self._failures += 1
                 if self._failures >= self._threshold:

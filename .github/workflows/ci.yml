@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: cd backend && uv sync --group dev && uv run ruff check src tests && uv run mypy src && uv run pytest
+      - run: cd backend && uv sync --group dev && uv run ruff check src tests && uv run mypy src && uv run pytest && uv run python ../scripts/generate_types.py --check
   frontend:
     runs-on: ubuntu-latest
     steps:

@@ -14,7 +14,7 @@ export function Household({ t, plan }: { t: Copy; plan: PlanView }) {
           </article>
         ))}
       </div>
-      {plan.narrative.household_notes.map((note) => <p key={note.group}>{note.text}</p>)}
+      {(plan.narrative.household_notes ?? []).map((note) => <p key={note.group}>{note.text}</p>)}
     </section>
   );
 }

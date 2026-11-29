@@ -15,12 +15,7 @@ test("member and window lists stay stable", () => {
   expect(memberKey("older_adult")).toBe("older");
   expect(memberKey("other")).toBe("adult");
   const items = listedWindows({
-    aqi: { value: 1, valid: true, category: null, dominant_pollutant: null },
-    smog: { level: "low", index: 1 },
-    series_pm25: [],
-    series_time: [],
     windows: { exercise: { start: "14:00", end: "16:00", mean_pm25: 40 } },
-    confidence_label: "Model estimate",
   });
   expect(items.map((item) => item.key)).toEqual(["exercise"]);
 });

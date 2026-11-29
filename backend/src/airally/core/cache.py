@@ -43,6 +43,7 @@ class SingleFlightTTLCache(Generic[K, V]):
         try:
             value = await loader()
         except Exception as exc:
+            # Any loader failure must wake the waiters. A narrower catch would leave them hanging.
             self._fail(waiter, exc)
             raise
         else:

@@ -71,5 +71,10 @@ class GeminiClient:
                 "thinking_config": {"thinking_budget": 0},
             },
         )
-        text = str(getattr(response, "text", "") or "")
-        return schema.model_validate_json(text)
+        try:
+            text = str(getattr(response, "text", "") or "")
+            return schema.model_validate_json(text)
+        except (TimeoutError, ValueError):
+            raise
+        except Exception as exc:
+            raise RuntimeError("model_call_failed") from exc

@@ -49,7 +49,7 @@ async def _decide(services: Services, prompt: str) -> ChatDecision | None:
             max_output_tokens=services.settings.llm_max_output_tokens,
             timeout_s=services.settings.llm_timeout_s,
         )
-    except Exception:
+    except (TimeoutError, RuntimeError, ValueError, OSError):
         services.advisor._breaker.fail()
         return None
     if isinstance(raw, ChatDecision):

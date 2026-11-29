@@ -1,45 +1,11 @@
+import type { AirResponse, PlanResponse } from "../api/generated";
 import type { MessageKey } from "../i18n/en";
 
 export type WindowKey = "exercise" | "avoid" | "commute" | "ventilation";
 
-export type AirView = {
-  aqi: {
-    value: number | null;
-    valid: boolean;
-    category: { label: string; severity: number; icon: string } | null;
-    dominant_pollutant: string | null;
-  };
-  smog: { level: string; index: number | null };
-  series_pm25: number[];
-  series_time: string[];
-  windows: Record<string, { start: string; end: string; mean_pm25: number }>;
-  confidence_label: string;
-};
-
-export type PlanAction = {
-  id: string;
-  title: string;
-  steps: string[];
-  impact: {
-    value: number | null;
-    low: number | null;
-    high: number | null;
-    unit: string;
-    assumptions: string[];
-    confidence: string;
-  };
-};
-
-export type PlanView = {
-  facts: {
-    actions: PlanAction[];
-    routine_today: Array<{ start: string; end: string; kind: string; action_ids: string[] }>;
-    household: Array<{ group: string; sensitivity: string; outdoor_limit_severity: number }>;
-    pm25_now: number;
-  };
-  narrative: { headline: string; summary: string; household_notes: Array<{ group: string; text: string }> };
-  meta: { narrative_source: "gemini" | "rules"; facts_ref: string; disclaimer: string };
-};
+/** The screens read the API models directly, so a renamed field fails the typecheck. */
+export type AirView = AirResponse;
+export type PlanView = PlanResponse;
 
 export const windowCopy: Record<WindowKey, "bestExercise" | "avoidWindow" | "commuteWindow" | "ventWindow"> = {
   exercise: "bestExercise",
@@ -69,7 +35,9 @@ export function memberKey(group: string): MessageKey {
   return "adult";
 }
 
-export function listedWindows(air: AirView | null): Array<{ key: WindowKey; start: string; end: string; mean_pm25: number }> {
+type WindowSource = { windows: Record<string, { start: string; end: string; mean_pm25: number }> };
+
+export function listedWindows(air: WindowSource | null): Array<{ key: WindowKey; start: string; end: string; mean_pm25: number }> {
   return (["exercise", "ventilation", "commute", "avoid"] as const).flatMap((key) => {
     const item = air?.windows[key];
     return item ? [{ key, ...item }] : [];

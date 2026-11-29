@@ -5,13 +5,14 @@ import hashlib
 from fastapi import APIRouter, Depends, Query, Request, Response
 
 from airally.api.deps import get_services
+from airally.services.contracts import AirResponse
 from airally.services.engine import choose_scale
 from airally.services.runtime import Services
 
 router = APIRouter()
 
 
-@router.get("/air")
+@router.get("/air", response_model=AirResponse)
 async def air(
     request: Request,
     response: Response,

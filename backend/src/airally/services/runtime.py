@@ -16,7 +16,7 @@ from airally.ai.slots import flatten_facts
 from airally.config import Settings
 from airally.core.cache import SingleFlightTTLCache, StaleBackup
 from airally.core.errors import AppError
-from airally.core.http import ResilientClient
+from airally.core.http import ResilientClient, UpstreamError
 from airally.core.privacy import clean_text, round_coord
 from airally.knowledge.loader import load_knowledge
 from airally.providers.base import AirProvider, Geocoder, Place, Series, WeatherProvider
@@ -138,7 +138,7 @@ class Services:
             series = await self.air_cache.get_or_load(key, lambda: self.air.hourly(key[0], key[1]))
             self.stale.remember(key, self.clock().timestamp(), series)
             return series, "fresh", 0
-        except Exception as exc:
+        except UpstreamError as exc:
             saved = self.stale.recall(key)
             if saved is None:
                 raise AppError("AIR_DATA_UNAVAILABLE", "Live air data is temporarily unavailable.", 503) from exc
@@ -150,7 +150,7 @@ class Services:
         key = (round_coord(lat), round_coord(lon))
         try:
             return await self.weather_cache.get_or_load(key, lambda: self.weather.hourly(key[0], key[1]))
-        except Exception:
+        except UpstreamError:
             return Series(hours=[])
 
     async def aclose(self) -> None:
