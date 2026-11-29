@@ -1,0 +1,79 @@
+[project]
+name = "airally"
+version = "1.0.0"
+description = "Urban air quality assistant for families and communities"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "cachetools>=5.5",
+    "fastapi>=0.115",
+    "google-genai>=1.0",
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "uvicorn[standard]>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.8",
+    "hypothesis>=6.120",
+    "mypy>=1.13",
+    "pip-audit>=2.7",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "respx>=0.22",
+    "ruff>=0.8",
+    "schemathesis>=3.38",
+    "types-cachetools>=5.5",
+    "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = true
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "T20"]
+ignore = ["E501", "B008", "UP046", "UP017"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["airally"]
+mypy_path = "src"
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --cov=airally --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+branch = true
+source = ["airally"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B101"]

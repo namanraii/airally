@@ -1,0 +1,1659 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AirAlly",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Why: liveness must stay cheap so a platform probe cannot overload the app.",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Api V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "summary": "Ready",
+        "description": "Why: readiness means the knowledge base parsed, not that a vendor is reachable.",
+        "operationId": "ready_api_v1_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Api V1 Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/locations/search": {
+      "get": {
+        "summary": "Search",
+        "description": "Why: typeahead is a short cached list with control characters already removed.",
+        "operationId": "search_api_v1_locations_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "title": "Response Search Api V1 Locations Search Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/air": {
+      "get": {
+        "summary": "Air",
+        "description": "Why: repeat views of the same cell should be cheap, so the response carries an ETag.",
+        "operationId": "air_api_v1_air_get",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat"
+            }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lon"
+            }
+          },
+          {
+            "name": "scale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(naqi_in|us_epa)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scale"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 2,
+              "default": "",
+              "title": "Country"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plan": {
+      "post": {
+        "summary": "Plan",
+        "description": "Why: the plan is the product, so this route only validates and delegates.",
+        "operationId": "plan_api_v1_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate/indoor": {
+      "post": {
+        "summary": "Simulate",
+        "description": "Why: the slider has to feel instant, so this route never waits on a network call.",
+        "operationId": "simulate_api_v1_simulate_indoor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndoorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "type": "object",
+                  "title": "Response Simulate Api V1 Simulate Indoor Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "summary": "Chat",
+        "description": "Why: the answer is streamed, but it is computed before the first token so tools stay bounded.",
+        "operationId": "chat_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/community-brief": {
+      "post": {
+        "summary": "Community Brief",
+        "description": "Why: communities get a one-page advisory built from the same engine as a household plan.",
+        "operationId": "community_brief_api_v1_community_brief_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommunityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityBrief"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "cautions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cautions"
+          },
+          "effort": {
+            "type": "integer",
+            "title": "Effort"
+          },
+          "cost_band": {
+            "type": "string",
+            "title": "Cost Band"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactEstimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "title",
+          "steps",
+          "cautions",
+          "effort",
+          "cost_band",
+          "impact"
+        ],
+        "title": "ActionView",
+        "description": "Why: the plan, the narrative, and the UI share one action record."
+      },
+      "ChatMessageIn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatMessageIn",
+        "description": "Why: each turn is a role and a short string, capped so history cannot grow without bound."
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Message"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "facts_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts Ref"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageIn"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Messages"
+          },
+          "pm25_now": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm25 Now"
+          },
+          "room_area_m2": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 4.0,
+            "title": "Room Area M2",
+            "default": 14
+          },
+          "leakiness": {
+            "type": "string",
+            "enum": [
+              "tight",
+              "average",
+              "leaky"
+            ],
+            "title": "Leakiness",
+            "default": "average"
+          },
+          "series_pm25": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 48,
+            "title": "Series Pm25"
+          },
+          "commute_mode": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "cycle",
+              "two_wheeler",
+              "car",
+              "bus_metro",
+              "wfh"
+            ],
+            "title": "Commute Mode",
+            "default": "car"
+          },
+          "commute_km": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Commute Km",
+            "default": 0
+          },
+          "commute_days": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Commute Days",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest",
+        "description": "Why: chat carries a short message plus the numbers the tools need, not a transcript dump."
+      },
+      "CommunityAction": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "impact_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact Value"
+          },
+          "impact_unit": {
+            "type": "string",
+            "title": "Impact Unit"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "impact_value",
+          "impact_unit",
+          "assumptions"
+        ],
+        "title": "CommunityAction",
+        "description": "Why: collective actions keep the same impact card shape as the household plan."
+      },
+      "CommunityBrief": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "community_type": {
+            "type": "string",
+            "title": "Community Type"
+          },
+          "threshold_ladder": {
+            "items": {
+              "$ref": "#/components/schemas/LadderRung"
+            },
+            "type": "array",
+            "title": "Threshold Ladder"
+          },
+          "collective_actions": {
+            "items": {
+              "$ref": "#/components/schemas/CommunityAction"
+            },
+            "type": "array",
+            "title": "Collective Actions"
+          },
+          "notice_en": {
+            "type": "string",
+            "title": "Notice En"
+          },
+          "notice_hi": {
+            "type": "string",
+            "title": "Notice Hi"
+          },
+          "caveat": {
+            "type": "string",
+            "title": "Caveat"
+          },
+          "narrative_source": {
+            "type": "string",
+            "title": "Narrative Source"
+          },
+          "aqi_category": {
+            "type": "string",
+            "title": "Aqi Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "community_type",
+          "threshold_ladder",
+          "collective_actions",
+          "notice_en",
+          "notice_hi",
+          "caveat",
+          "narrative_source",
+          "aqi_category"
+        ],
+        "title": "CommunityBrief",
+        "description": "Why: the printable page is one validated object, in both languages."
+      },
+      "CommunityRequest": {
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/LocationIn"
+          },
+          "community_type": {
+            "type": "string",
+            "enum": [
+              "apartment_society",
+              "school",
+              "office",
+              "neighbourhood"
+            ],
+            "title": "Community Type"
+          },
+          "size_band": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "title": "Size Band"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "naqi_in",
+                  "us_epa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "location",
+          "community_type",
+          "size_band"
+        ],
+        "title": "CommunityRequest",
+        "description": "Why: a community brief needs a type and a size band, not a list of personal names."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HouseholdMember": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "infant",
+              "child",
+              "adult",
+              "older_adult"
+            ],
+            "title": "Group"
+          },
+          "respiratory": {
+            "type": "boolean",
+            "title": "Respiratory",
+            "default": false
+          },
+          "heart": {
+            "type": "boolean",
+            "title": "Heart",
+            "default": false
+          },
+          "pregnant": {
+            "type": "boolean",
+            "title": "Pregnant",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group"
+        ],
+        "title": "HouseholdMember",
+        "description": "Why: a member is an age group plus flags, never a name or a free-text note."
+      },
+      "HouseholdNote": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "infant",
+              "child",
+              "adult",
+              "older_adult"
+            ],
+            "title": "Group"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 280,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "text"
+        ],
+        "title": "HouseholdNote",
+        "description": "Why: household copy is per age group and never a diagnosis."
+      },
+      "ImpactEstimate": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "household_exposure",
+              "emissions",
+              "city_scenario"
+            ],
+            "title": "Scope"
+          },
+          "normalized": {
+            "type": "number",
+            "title": "Normalized",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "low",
+          "high",
+          "unit",
+          "assumptions",
+          "confidence",
+          "scope"
+        ],
+        "title": "ImpactEstimate",
+        "description": "Why: every recommendation needs a sourced effect, a range, and a scope label."
+      },
+      "IndoorRequest": {
+        "properties": {
+          "c_out": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "C Out"
+          },
+          "room_area_m2": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 4.0,
+            "title": "Room Area M2"
+          },
+          "leakiness": {
+            "type": "string",
+            "enum": [
+              "tight",
+              "average",
+              "leaky"
+            ],
+            "title": "Leakiness"
+          },
+          "cadr_m3h": {
+            "type": "number",
+            "maximum": 1500.0,
+            "minimum": 0.0,
+            "title": "Cadr M3H"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "c_out",
+          "room_area_m2",
+          "leakiness",
+          "cadr_m3h"
+        ],
+        "title": "IndoorRequest",
+        "description": "Why: the lab is a pure calculation with the same bounds as the profile form."
+      },
+      "LadderRung": {
+        "properties": {
+          "severity": {
+            "type": "integer",
+            "title": "Severity"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "severity",
+          "label",
+          "action"
+        ],
+        "title": "LadderRung",
+        "description": "Why: the notice board needs one plain action for each official AQI band."
+      },
+      "LocationIn": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Label"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "title": "Country",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lat",
+          "lon",
+          "label"
+        ],
+        "title": "LocationIn",
+        "description": "Why: coordinates are bounded and the label is length-capped before it is stored in a response."
+      },
+      "MemberView": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "infant",
+              "child",
+              "adult",
+              "older_adult"
+            ],
+            "title": "Group"
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "sensitive",
+              "high"
+            ],
+            "title": "Sensitivity"
+          },
+          "outdoor_limit_severity": {
+            "type": "integer",
+            "title": "Outdoor Limit Severity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group",
+          "sensitivity",
+          "outdoor_limit_severity"
+        ],
+        "title": "MemberView",
+        "description": "Why: household cards need a sensitivity tier, not a diagnosis."
+      },
+      "PlanFacts": {
+        "properties": {
+          "location_label": {
+            "type": "string",
+            "title": "Location Label"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "scale": {
+            "type": "string",
+            "title": "Scale"
+          },
+          "aqi_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aqi Value"
+          },
+          "aqi_category": {
+            "type": "string",
+            "title": "Aqi Category"
+          },
+          "aqi_severity": {
+            "type": "integer",
+            "title": "Aqi Severity"
+          },
+          "dominant_pollutant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dominant Pollutant"
+          },
+          "smog_trap_index": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smog Trap Index"
+          },
+          "smog_trap_level": {
+            "type": "string",
+            "title": "Smog Trap Level"
+          },
+          "pm25_trend": {
+            "type": "string",
+            "title": "Pm25 Trend"
+          },
+          "pm25_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pm25 Now"
+          },
+          "windows": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WindowChoice"
+            },
+            "type": "object",
+            "title": "Windows"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionView"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "routine_today": {
+            "items": {
+              "$ref": "#/components/schemas/TimeBlock"
+            },
+            "type": "array",
+            "title": "Routine Today"
+          },
+          "routine_tomorrow_summary_key": {
+            "type": "string",
+            "title": "Routine Tomorrow Summary Key"
+          },
+          "household": {
+            "items": {
+              "$ref": "#/components/schemas/MemberView"
+            },
+            "type": "array",
+            "title": "Household"
+          },
+          "confidence_label": {
+            "type": "string",
+            "title": "Confidence Label"
+          },
+          "series_pm25": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Series Pm25"
+          },
+          "series_time": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Series Time"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi"
+            ],
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location_label",
+          "country",
+          "scale",
+          "aqi_value",
+          "aqi_category",
+          "aqi_severity",
+          "dominant_pollutant",
+          "smog_trap_index",
+          "smog_trap_level",
+          "pm25_trend",
+          "pm25_now",
+          "windows",
+          "actions",
+          "routine_today",
+          "routine_tomorrow_summary_key",
+          "household",
+          "confidence_label",
+          "series_pm25",
+          "series_time",
+          "language"
+        ],
+        "title": "PlanFacts",
+        "description": "Why: this is the only fact sheet the language model is allowed to see."
+      },
+      "PlanMeta": {
+        "properties": {
+          "narrative_source": {
+            "type": "string",
+            "enum": [
+              "gemini",
+              "rules"
+            ],
+            "title": "Narrative Source"
+          },
+          "data_freshness": {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "stale"
+            ],
+            "title": "Data Freshness"
+          },
+          "data_age_minutes": {
+            "type": "integer",
+            "title": "Data Age Minutes"
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "miss"
+            ],
+            "title": "Cache"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "confidence_label": {
+            "type": "string",
+            "title": "Confidence Label"
+          },
+          "facts_ref": {
+            "type": "string",
+            "title": "Facts Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "narrative_source",
+          "data_freshness",
+          "data_age_minutes",
+          "cache",
+          "disclaimer",
+          "confidence_label",
+          "facts_ref"
+        ],
+        "title": "PlanMeta",
+        "description": "Why: the client can show whether the words came from the model or the rules."
+      },
+      "PlanNarrative": {
+        "properties": {
+          "headline": {
+            "type": "string",
+            "maxLength": 90,
+            "title": "Headline"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 400,
+            "title": "Summary"
+          },
+          "routine_notes": {
+            "items": {
+              "$ref": "#/components/schemas/TimeBlockNote"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Routine Notes"
+          },
+          "household_notes": {
+            "items": {
+              "$ref": "#/components/schemas/HouseholdNote"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Household Notes"
+          },
+          "why_it_matters": {
+            "items": {
+              "$ref": "#/components/schemas/WhyItMatters"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Why It Matters"
+          },
+          "suggested_followups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Suggested Followups"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "headline",
+          "summary",
+          "language"
+        ],
+        "title": "PlanNarrative",
+        "description": "Why: the narrative shape is the contract both Gemini and the rule fallback must meet."
+      },
+      "PlanRequest": {
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/LocationIn"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "hi"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "naqi_in",
+                  "us_epa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "location",
+          "profile"
+        ],
+        "title": "PlanRequest",
+        "description": "Why: a plan is location plus profile plus language, and nothing else."
+      },
+      "PlanResponse": {
+        "properties": {
+          "facts": {
+            "$ref": "#/components/schemas/PlanFacts"
+          },
+          "narrative": {
+            "$ref": "#/components/schemas/PlanNarrative"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PlanMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facts",
+          "narrative",
+          "meta"
+        ],
+        "title": "PlanResponse",
+        "description": "Why: facts and narrative travel together so the UI never reconciles two payloads."
+      },
+      "Profile": {
+        "properties": {
+          "household": {
+            "items": {
+              "$ref": "#/components/schemas/HouseholdMember"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Household"
+          },
+          "home_type": {
+            "type": "string",
+            "enum": [
+              "apartment",
+              "house"
+            ],
+            "title": "Home Type"
+          },
+          "leakiness": {
+            "type": "string",
+            "enum": [
+              "tight",
+              "average",
+              "leaky"
+            ],
+            "title": "Leakiness",
+            "default": "average"
+          },
+          "main_room_area_m2": {
+            "type": "number",
+            "maximum": 80.0,
+            "minimum": 4.0,
+            "title": "Main Room Area M2"
+          },
+          "has_purifier": {
+            "type": "boolean",
+            "title": "Has Purifier",
+            "default": false
+          },
+          "purifier_cadr_m3h": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1500.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purifier Cadr M3H"
+          },
+          "cooking_fuel": {
+            "type": "string",
+            "enum": [
+              "lpg_png",
+              "induction",
+              "biomass",
+              "other"
+            ],
+            "title": "Cooking Fuel"
+          },
+          "heating": {
+            "type": "string",
+            "enum": [
+              "none",
+              "electric",
+              "biomass_coal",
+              "other"
+            ],
+            "title": "Heating"
+          },
+          "commute_mode": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "cycle",
+              "two_wheeler",
+              "car",
+              "bus_metro",
+              "wfh"
+            ],
+            "title": "Commute Mode"
+          },
+          "commute_km_one_way": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Commute Km One Way"
+          },
+          "commute_days_per_week": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Commute Days Per Week"
+          },
+          "usual_exercise_hour": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 23.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Exercise Hour"
+          },
+          "budget_band": {
+            "type": "string",
+            "enum": [
+              "free",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Budget Band"
+          },
+          "goals": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "exposure",
+                "emissions"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "title": "Goals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "household",
+          "home_type",
+          "main_room_area_m2",
+          "cooking_fuel",
+          "heating",
+          "commute_mode",
+          "commute_km_one_way",
+          "commute_days_per_week",
+          "budget_band",
+          "goals"
+        ],
+        "title": "Profile",
+        "description": "Why: the profile is an enum form so the model has no free-text field to inject into."
+      },
+      "TimeBlock": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "action_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Action Ids"
+          },
+          "label_key": {
+            "type": "string",
+            "title": "Label Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "kind",
+          "action_ids",
+          "label_key"
+        ],
+        "title": "TimeBlock",
+        "description": "Why: routine blocks point at catalogue ids so the wording cannot invent tasks."
+      },
+      "TimeBlockNote": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 220,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id",
+          "text"
+        ],
+        "title": "TimeBlockNote",
+        "description": "Why: a routine note has to point at a real action id."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WhyItMatters": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action_id",
+          "explanation"
+        ],
+        "title": "WhyItMatters",
+        "description": "Why: each explanation has to cite an impact slot rather than a fresh number."
+      },
+      "WindowChoice": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "start_index": {
+            "type": "integer",
+            "title": "Start Index"
+          },
+          "end_index": {
+            "type": "integer",
+            "title": "End Index"
+          },
+          "mean_pm25": {
+            "type": "number",
+            "title": "Mean Pm25"
+          },
+          "pct_vs_daily": {
+            "type": "number",
+            "title": "Pct Vs Daily"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "start_index",
+          "end_index",
+          "mean_pm25",
+          "pct_vs_daily"
+        ],
+        "title": "WindowChoice",
+        "description": "Why: a window is a tested span, so the UI does not recompute averages."
+      }
+    }
+  }
+}

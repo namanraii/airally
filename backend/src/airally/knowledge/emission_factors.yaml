@@ -1,0 +1,79 @@
+# UK DESNZ (formerly DEFRA) greenhouse-gas conversion factors 2025, published 10 June 2025.
+# These are UK factors used as a labelled proxy. They are not an Indian inventory.
+# https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025
+meta:
+  source: "DESNZ/DEFRA greenhouse gas reporting conversion factors 2025, business travel - land."
+  year: 2025
+  status: sourced
+  proxy_note: "Applied outside the UK only as a transparent scenario. Indian grid and fleet factors differ. The impact range widens for that reason."
+car_petrol_kgco2e_per_km:
+  value: 0.16272
+  unit: kgCO2e/km
+  source: "DESNZ conversion factors 2025, average car, petrol, kg CO2e per km."
+  year: 2025
+  status: sourced
+two_wheeler_kgco2e_per_km:
+  value: 0.11367
+  unit: kgCO2e/km
+  source: "DESNZ conversion factors 2025, average motorbike, kg CO2e per km. Proxy for a petrol two-wheeler; a small Indian scooter can be lower."
+  year: 2025
+  status: sourced
+metro_kgco2e_per_pkm:
+  value: 0.02860
+  unit: kgCO2e/passenger-km
+  source: "DESNZ conversion factors 2025, light rail and tram, kg CO2e per passenger-km. Proxy for electric metro; operator factors differ."
+  year: 2025
+  status: sourced
+bus_kgco2e_per_pkm:
+  value: 0.10385
+  unit: kgCO2e/passenger-km
+  source: "DESNZ conversion factors 2025, average local bus, kg CO2e per passenger-km."
+  year: 2025
+  status: sourced
+ev_kgco2e_per_km:
+  value: 0.04047
+  unit: kgCO2e/km
+  source: "DESNZ conversion factors 2025, battery electric car, kg CO2e per km, UK grid. A coal-heavier grid is higher."
+  year: 2025
+  status: sourced
+cycle_walk_kgco2e_per_km:
+  value: 0.0
+  unit: kgCO2e/km
+  source: "No tailpipe. Direct operational CO2e treated as zero; manufacturing is excluded."
+  year: 2025
+  status: sourced
+weeks_per_month:
+  value: 4.345
+  source: "52.14 weeks / 12 months, used only to turn a weekly commute into a monthly scenario."
+  year: 2026
+  status: sourced
+proxy_range_low_factor:
+  value: 0.8
+  source: "Scenario band below the UK factor when the same activity happens on a different fleet or grid. Not a statistical confidence interval."
+  year: 2025
+  status: sourced
+proxy_range_high_factor:
+  value: 1.2
+  source: "Scenario band above the UK factor when the same activity happens on a different fleet or grid. Not a statistical confidence interval."
+  year: 2025
+  status: sourced
+cooking_biomass_to_clean_reduction:
+  value: 0.7
+  low: 0.5
+  high: 0.9
+  unit: fraction
+  source: "WHO guidelines for indoor air quality, household fuel combustion (2014). Solid-fuel kitchens are far dirtier than LPG or electric cooking. The fraction is the centre of a cited order-of-magnitude span, not a measurement in this home. https://www.who.int/publications/i/item/9789241548885"
+  year: 2014
+  status: sourced
+heating_biomass_to_electric_reduction:
+  value: 0.6
+  low: 0.4
+  high: 0.85
+  unit: fraction
+  source: "WHO household fuel combustion guidelines (2014): moving off wood, coal, or waste cuts a large indoor combustion source. The fraction is a scenario span, not a flue test."
+  year: 2014
+  status: sourced
+community_size_households:
+  small: { value: 20, source: "Scenario size for a small society, school class group, or team. Not a census.", year: 2026, status: sourced }
+  medium: { value: 100, source: "Scenario size for a mid-size apartment society or school.", year: 2026, status: sourced }
+  large: { value: 500, source: "Scenario size for a large society or campus. Citywide AQI still needs much wider action.", year: 2026, status: sourced }

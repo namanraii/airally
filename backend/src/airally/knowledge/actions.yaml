@@ -1,0 +1,780 @@
+# Action catalogue. The engine selects from this list. The model may not invent actions.
+- id: shift_exercise_window
+  category: routine
+  title: { en: "Move exercise to the cleaner window", hi: "व्यायाम को साफ समय-सीमा में करें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [child, infant, older_adult, respiratory, heart] }
+  effort: 1
+  cost_band: free
+  impact_model: shift_exercise
+  steps:
+    en: ["Open today's best two-hour block.", "Move the walk or workout into that block."]
+    hi: ["आज का सबसे साफ दो घंटे का समय देखें।", "टहलना या कसरत उसी समय करें।"]
+  cautions:
+    en: ["On a severe day, exercise indoors instead."]
+    hi: ["गंभीर दिन पर कसरत घर के अंदर करें।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "WHO global air quality guidelines (2021)", url: "https://www.who.int/publications/i/item/9789240034228" }
+- id: child_outdoor_play_window
+  category: routine
+  title: { en: "Keep children's outdoor play in the cleaner hours", hi: "बच्चों का बाहरी खेल साफ घंटों में रखें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+      - { field: household.has_child, op: "==", value: true }
+  boosts: { household_has: [child, infant, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: shift_exercise
+  steps:
+    en: ["Use the best window for the school run and play.", "Skip the dirtiest two hours."]
+    hi: ["स्कूल और खेल के लिए सबसे साफ समय चुनें।", "सबसे गंदे दो घंटे छोड़ें।"]
+  cautions:
+    en: ["This is scheduling advice, not a medical limit for a particular child."]
+    hi: ["यह समय की सलाह है, किसी बच्चे की चिकित्सा सीमा नहीं।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "CPCB AQI health statements", url: "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf" }
+- id: avoid_peak_traffic
+  category: routine
+  title: { en: "Avoid peak-traffic roads and hours", hi: "भीड़ वाले रास्ते और घंटे छोड़ें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [infant, child, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Shift the trip away from the commute peaks.", "Prefer a street one block off the arterial."]
+    hi: ["यात्रा को भीड़ के घंटों से हटाएँ।", "मुख्य सड़क से एक गली अंदर चलें।"]
+  cautions:
+    en: ["Near-road peaks fall off with distance, but they do not fall to zero."]
+    hi: ["सड़क के पास का प्रदूषण दूरी से घटता है, शून्य नहीं होता।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "HEI traffic-related air pollution review", url: "https://www.healtheffects.org/publication/systematic-review-and-meta-analysis-selected-health-effects-long-term-exposure-traffic" }
+- id: ventilation_burst
+  category: routine
+  title: { en: "Air the home in the cleanest hour", hi: "सबसे साफ घंटे में घर को हवा दें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [infant, older_adult] }
+  effort: 1
+  cost_band: free
+  impact_model: shift_ventilation
+  steps:
+    en: ["Open windows wide for a short burst at the cleanest hour.", "Close them again before the dirty hours."]
+    hi: ["सबसे साफ घंटे में खिड़कियाँ थोड़ी देर के लिए खोलें।", "गंदे घंटों से पहले उन्हें बंद कर दें।"]
+  cautions:
+    en: ["A short burst beats leaving windows open all day in smog."]
+    hi: ["धुंध में पूरा दिन खिड़की खुली रखने से एक छोटा झोंका बेहतर है।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA wildfire smoke and indoor air", url: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality" }
+- id: wfh_severe_day
+  category: routine
+  title: { en: "Work from home on a severe day", hi: "गंभीर दिन पर घर से काम करें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 4 }
+      - { field: profile.commute_mode, op: "!=", value: wfh }
+  boosts: { household_has: [respiratory, heart, older_adult, pregnant] }
+  effort: 2
+  cost_band: free
+  impact_model: shift_commute
+  steps:
+    en: ["Skip the commute if your work allows it.", "Use the day for indoor tasks."]
+    hi: ["काम अनुमति दे तो यात्रा टालें।", "दिन घर के कामों में लगाएँ।"]
+  cautions:
+    en: ["Only if your job can actually be done from home."]
+    hi: ["तभी जब काम सच में घर से हो सकता हो।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB severe-category health statement", url: "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf" }
+- id: close_windows_peak
+  category: routine
+  title: { en: "Keep windows shut in the dirtiest hours", hi: "सबसे गंदे घंटों में खिड़कियाँ बंद रखें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Close windows before the avoid-window starts.", "Reopen only for the short clean burst."]
+    hi: ["बचने वाले समय से पहले खिड़कियाँ बंद करें।", "सिर्फ साफ झोंके के लिए खोलें।"]
+  cautions:
+    en: ["Do not shut the home so tightly that cooking smoke stays in."]
+    hi: ["घर इतना न बंद करें कि रसोई का धुआँ अंदर रह जाए।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "US EPA indoor air during smoke events", url: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality" }
+- id: indoor_play_severe
+  category: routine
+  title: { en: "Shift play indoors when air is severe", hi: "गंभीर हवा में खेल घर के अंदर करें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 4 }
+  boosts: { household_has: [infant, child, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Move outdoor play inside on severe hours.", "Keep the clean room closed."]
+    hi: ["गंभीर घंटों में खेल अंदर करें।", "साफ कमरा बंद रखें।"]
+  cautions:
+    en: ["This does not replace care for a child who is unwell."]
+    hi: ["यह बीमार बच्चे की देखभाल की जगह नहीं लेता।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "CPCB AQI health breakpoints", url: "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf" }
+- id: n95_essential_trips
+  category: protection
+  title: { en: "Wear a well-fitted N95 or FFP2 outside", hi: "बाहर अच्छी तरह लगा N95 या FFP2 पहनें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+  boosts: { household_has: [infant, older_adult, respiratory, heart, pregnant] }
+  effort: 1
+  cost_band: low
+  impact_model: respirator
+  steps:
+    en: ["Use an N95 or FFP2, not a cloth mask.", "Press the nose clip and check for leaks."]
+    hi: ["कपड़े का मास्क नहीं, N95 या FFP2 लगाएँ।", "नाक की क्लिप दबाएँ और रिसाव देखें।"]
+  cautions:
+    en: ["A loose mask protects much less than the assigned factor."]
+    hi: ["ढीला मास्क निर्धारित सुरक्षा से काफी कम बचाता है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "OSHA assigned protection factors, 29 CFR 1910.134", url: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.134" }
+      - { name: "NIOSH respirators", url: "https://www.cdc.gov/niosh/topics/respirators/default.html" }
+- id: mask_fit_checklist
+  category: protection
+  title: { en: "Check the respirator fit before you leave", hi: "निकलने से पहले मास्क की फिट जाँचें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+  boosts: { household_has: [respiratory, older_adult] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Straps above and below the ears or head.", "Breathe out: air should not leak at the cheeks."]
+    hi: ["पट्टियाँ कानों या सिर पर सही रखें।", "साँस छोड़ें: गालों से हवा न निकले।"]
+  cautions:
+    en: ["Facial hair along the seal breaks the fit."]
+    hi: ["सील पर दाढ़ी फिट बिगाड़ती है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "NIOSH respirator fit guidance", url: "https://www.cdc.gov/niosh/topics/respirators/default.html" }
+- id: no_cloth_mask_claim
+  category: protection
+  title: { en: "Do not rely on cloth or surgical masks for PM2.5", hi: "PM2.5 के लिए कपड़े या सर्जिकल मास्क पर निर्भर न रहें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+  boosts: { household_has: [respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Treat cloth and surgical masks as source control, not respirators.", "Choose a filtering facepiece for smog trips."]
+    hi: ["कपड़े और सर्जिकल मास्क श्वास यंत्र नहीं हैं।", "धुंध में फ़िल्टर वाला मास्क चुनें।"]
+  cautions:
+    en: ["This does not judge infection control. It is about particle fit."]
+    hi: ["यह संक्रमण नियंत्रण की बात नहीं, कणों की फिट की बात है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "NIOSH, respirators versus masks", url: "https://www.cdc.gov/niosh/topics/respirators/default.html" }
+- id: car_recirculate
+  category: protection
+  title: { en: "Set the car vent to recirculate", hi: "कार का वेंट रीसर्कुलेट पर रखें" }
+  applies_when:
+    any:
+      - { field: profile.commute_mode, op: "==", value: car }
+      - { field: profile.commute_mode, op: "==", value: two_wheeler }
+  boosts: { household_has: [infant, child] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Use recirculate in traffic on dirty days.", "Air the cabin when you reach cleaner streets."]
+    hi: ["गंदे दिन भीड़ में रीसर्कुलेट करें।", "साफ सड़क पर केबिन को हवा दें।"]
+  cautions:
+    en: ["Recirculate does little on an open two-wheeler. A mask matters more there."]
+    hi: ["खुले दोपहिया पर रीसर्कुलेट कम काम आता है। वहाँ मास्क ज़्यादा मायने रखता है।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA indoor and in-vehicle air guidance", url: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality" }
+- id: hepa_purifier_sized
+  category: indoor
+  title: { en: "Run a HEPA purifier sized for the room", hi: "कमरे के माप का HEPA प्यूरीफायर चलाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+      - { field: profile.has_purifier, op: "==", value: false }
+  boosts: { household_has: [infant, older_adult, respiratory, heart] }
+  effort: 2
+  cost_band: medium
+  impact_model: indoor_purifier
+  steps:
+    en: ["Match CADR to the room volume.", "Put it in the bedroom and keep the door closed."]
+    hi: ["CADR को कमरे के आयतन से मिलाएँ।", "इसे शयनकक्ष में रखें और दरवाज़ा बंद रखें।"]
+  cautions:
+    en: ["Skip ozone or ionizer machines sold as purifiers."]
+    hi: ["ओज़ोन या आयन वाली मशीनें न लें।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "US EPA guide to air cleaners in the home", url: "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home" }
+- id: run_existing_purifier
+  category: indoor
+  title: { en: "Run the purifier you already own", hi: "जो प्यूरीफायर है उसे चलाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+      - { field: profile.has_purifier, op: "==", value: true }
+  boosts: { household_has: [infant, older_adult, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: indoor_purifier
+  steps:
+    en: ["Run it in the room you use most.", "Close that door while it runs."]
+    hi: ["इसे सबसे ज़्यादा इस्तेमाल वाले कमरे में चलाएँ।", "चलते समय दरवाज़ा बंद रखें।"]
+  cautions:
+    en: ["A unit that is too small for the room cleans less."]
+    hi: ["छोटा यंत्र बड़े कमरे को कम साफ करता है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "US EPA guide to air cleaners in the home", url: "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home" }
+- id: corsi_rosenthal_box
+  category: indoor
+  title: { en: "Build a Corsi-Rosenthal box on a low budget", hi: "कम बजट में कोर्सी-रोसेन्थल बॉक्स बनाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+      - { field: profile.has_purifier, op: "==", value: false }
+      - { field: profile.budget_band, op: "!=", value: high }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 2
+  cost_band: low
+  impact_model: indoor_purifier_diy
+  steps:
+    en: ["Tape MERV-13 filters to a box fan to form a cube.", "Run it in one closed room."]
+    hi: ["MERV-13 फ़िल्टर को बॉक्स पंखे पर चिपकाएँ।", "एक बंद कमरे में चलाएँ।"]
+  cautions:
+    en: ["Leave the fan intake clear. Do not run a damaged fan."]
+    hi: ["पंखे का मुँह खुला रखें। टूटा पंखा न चलाएँ।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA air cleaners and filters in the home", url: "https://www.epa.gov/indoor-air-quality-iaq/air-cleaners-and-air-filters-home" }
+- id: wet_mop
+  category: indoor
+  title: { en: "Wet-mop instead of dry sweeping", hi: "सूखा झाड़ू नहीं, गीला पोंछा लगाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Use a damp mop or cloth on floors.", "Dry dusting throws settled dust back into the air."]
+    hi: ["फर्श पर गीला पोंछा लगाएँ।", "सूखी झाड़ू धूल को फिर हवा में उठाती है।"]
+  cautions:
+    en: ["Ventilate cleaning products in the clean hour if they are strong."]
+    hi: ["तेज़ सफाई के सामान को साफ घंटे में हवा दें।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA indoor particulate sources", url: "https://www.epa.gov/indoor-air-quality-iaq/indoor-particulate-matter" }
+- id: seal_gaps
+  category: indoor
+  title: { en: "Seal door and window gaps", hi: "दरवाज़े और खिड़की की दरारें बंद करें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+  boosts: { household_has: [infant, older_adult] }
+  effort: 2
+  cost_band: low
+  impact_model: indoor_seal
+  steps:
+    en: ["Add weather stripping on the worst gaps.", "Keep one room as the sealed clean room."]
+    hi: ["सबसे बड़ी दरारों पर स्ट्रिप लगाएँ।", "एक कमरे को साफ कमरा बनाएँ।"]
+  cautions:
+    en: ["Do not seal a room that has a fuel-burning heater."]
+    hi: ["जिस कमरे में ईंधन वाला हीटर हो उसे सील न करें।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA wildfire smoke and indoor air", url: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality" }
+- id: clean_room
+  category: indoor
+  title: { en: "Keep one clean room for sleep", hi: "सोने के लिए एक साफ कमरा रखें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 3 }
+  boosts: { household_has: [infant, older_adult, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Pick the bedroom.", "Close its door and run the cleaner there."]
+    hi: ["शयनकक्ष चुनें।", "दरवाज़ा बंद रखें और क्लीनर वहीं चलाएँ।"]
+  cautions:
+    en: ["A clean room only works if the door stays mostly closed."]
+    hi: ["साफ कमरा तभी काम करता है जब दरवाज़ा अधिकतर बंद रहे।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "US EPA create a clean room during smoke", url: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality" }
+- id: no_incense_coils
+  category: indoor
+  title: { en: "Skip incense, coils, and candles on smog days", hi: "धुंध के दिन अगरबत्ती, कॉइल और मोमबत्ती न जलाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["These are indoor particle sources.", "Use them on cleaner days, or not at all in the bedroom."]
+    hi: ["ये अंदर के कणों के स्रोत हैं।", "साफ दिन पर इस्तेमाल करें, शयनकक्ष में नहीं।"]
+  cautions:
+    en: ["Mosquito protection still matters. Use a screened window or a net."]
+    hi: ["मच्छरों से बचाव ज़रूरी है। जाली या मच्छरदानी लगाएँ।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "US EPA indoor particulate matter", url: "https://www.epa.gov/indoor-air-quality-iaq/indoor-particulate-matter" }
+- id: no_ozone_generator
+  category: indoor
+  title: { en: "Do not buy an ozone or ionizer cleaner", hi: "ओज़ोन या आयन वाला क्लीनर न खरीदें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [respiratory, infant] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Ozone is a lung irritant, not a cleaning benefit.", "Choose a mechanical HEPA or a filter box."]
+    hi: ["ओज़ोन फेफड़ों को परेशान करता है, साफ नहीं करता।", "HEPA या फ़िल्टर बॉक्स चुनें।"]
+  cautions:
+    en: ["Marketing words like ionic do not mean the device is safe."]
+    hi: ["आयनिक जैसे शब्द सुरक्षा का प्रमाण नहीं हैं।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "US EPA, ozone generators sold as air cleaners", url: "https://www.epa.gov/indoor-air-quality-iaq/ozone-generators-are-sold-air-cleaners" }
+- id: plants_do_not_clean
+  category: indoor
+  title: { en: "Do not expect houseplants to clean the room", hi: "गमले के पौधे कमरे की हवा साफ नहीं करते" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Plants are pleasant. They do not meaningfully cut room PM2.5.", "Spend effort on filtration and source control."]
+    hi: ["पौधे अच्छे लगते हैं। वे कमरे का PM2.5 सार्थक रूप से नहीं घटाते।", "फ़िल्टर और स्रोत नियंत्रण पर ध्यान दें।"]
+  cautions:
+    en: ["Keep plants if you like them. Just do not count them as a purifier."]
+    hi: ["पौधे रखें, पर उन्हें प्यूरीफायर न मानें।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "Cummings and Waring, Journal of Exposure Science and Environmental Epidemiology (2020)", url: "https://www.nature.com/articles/s41370-019-0175-9" }
+- id: clean_cooking_fuel
+  category: cooking
+  title: { en: "Cook with LPG, PNG, or induction, not biomass", hi: "लकड़ी नहीं, LPG, PNG या इंडक्शन पर पकाएँ" }
+  applies_when:
+    any:
+      - { field: profile.cooking_fuel, op: "==", value: biomass }
+      - { field: profile.cooking_fuel, op: "==", value: other }
+  boosts: { household_has: [infant, child, respiratory, pregnant] }
+  effort: 3
+  cost_band: medium
+  impact_model: fuel_cooking
+  steps:
+    en: ["Move daily cooking off wood, dung, or waste.", "Keep a clean fuel as the default stove."]
+    hi: ["रोज़ की रसोई लकड़ी, गोबर या कचरे से हटाएँ।", "साफ ईंधन को मुख्य चूल्हा बनाएँ।"]
+  cautions:
+    en: ["Fuel cost is real. A community kitchen plan can share it."]
+    hi: ["ईंधन का खर्च असली है। सामुदायिक योजना बाँट सकती है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "WHO guidelines for household fuel combustion (2014)", url: "https://www.who.int/publications/i/item/9789241548885" }
+- id: kitchen_exhaust
+  category: cooking
+  title: { en: "Run the kitchen exhaust while the flame is on", hi: "आँच के दौरान रसोई का एग्ज़ॉस्ट चलाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 0 }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Switch the chimney on before the oil heats.", "Leave it running a few minutes after."]
+    hi: ["तेल गर्म होने से पहले चिमनी चालू करें।", "बाद में कुछ मिनट और चलाएँ।"]
+  cautions:
+    en: ["If outdoor air is severe, close the intake and still capture the stove plume."]
+    hi: ["बाहर की हवा गंभीर हो तो इनलेट बंद रखें और चूल्हे का धुआँ पकड़ें।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "WHO household air pollution and cooking", url: "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health" }
+- id: lid_on_cooking
+  category: cooking
+  title: { en: "Cook with a lid on", hi: "ढक्कन लगाकर पकाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [infant] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["A lid cuts steam, oil mist, and time on the flame.", "Use the back burner under the hood."]
+    hi: ["ढक्कन भाप, तेल की फुहार और आँच का समय घटाता है।", "हुड के नीचे पिछली बर्नर का उपयोग करें।"]
+  cautions:
+    en: ["This reduces the plume. It does not remove a biomass stove."]
+    hi: ["यह धुआँ घटाता है, लकड़ी का चूल्हा नहीं हटाता।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "WHO household air pollution fact sheet", url: "https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health" }
+- id: no_biomass_heat
+  category: heating
+  title: { en: "Do not heat the room by burning wood, coal, or waste", hi: "कमरा गर्म करने के लिए लकड़ी, कोयला या कचरा न जलाएँ" }
+  applies_when:
+    any:
+      - { field: profile.heating, op: "==", value: biomass_coal }
+      - { field: profile.heating, op: "==", value: other }
+  boosts: { household_has: [infant, older_adult, respiratory] }
+  effort: 2
+  cost_band: medium
+  impact_model: fuel_heating
+  steps:
+    en: ["Stop indoor burning on smog nights.", "Use electric heat or warmer layers if you can."]
+    hi: ["धुंध की रात घर में आग न जलाएँ।", "हो सके तो बिजली का हीटर या गर्म कपड़े अपनाएँ।"]
+  cautions:
+    en: ["Never use a charcoal or fuel burner in a closed room. Carbon monoxide kills."]
+    hi: ["बंद कमरे में कोयला या ईंधन न जलाएँ। कार्बन मोनोऑक्साइड जानलेवा है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "WHO guidelines for household fuel combustion (2014)", url: "https://www.who.int/publications/i/item/9789241548885" }
+- id: layers_and_electric
+  category: heating
+  title: { en: "Use layers and electric heat instead of a fire", hi: "आग की जगह गर्म कपड़े और बिजली का हीट" }
+  applies_when:
+    any:
+      - { field: profile.heating, op: "==", value: biomass_coal }
+      - { field: profile.heating, op: "==", value: none }
+  boosts: { household_has: [older_adult, infant] }
+  effort: 1
+  cost_band: low
+  impact_model: qualitative
+  steps:
+    en: ["Add a layer before you add a flame.", "If you heat, prefer a clean electric source."]
+    hi: ["आँच से पहले एक परत कपड़ा बढ़ाएँ।", "गर्मी चाहिए तो साफ बिजली का स्रोत चुनें।"]
+  cautions:
+    en: ["Watch older adults for cold risk. Warmth and clean air both matter."]
+    hi: ["बुज़ुर्गों की ठंड का ध्यान रखें। गर्मी और साफ हवा दोनों ज़रूरी हैं।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "WHO household fuel combustion guidelines", url: "https://www.who.int/publications/i/item/9789241548885" }
+- id: metro_or_bus
+  category: commute
+  title: { en: "Shift commute trips to metro or bus", hi: "यात्रा मेट्रो या बस पर ले जाएँ" }
+  applies_when:
+    any:
+      - { field: profile.commute_mode, op: "==", value: car }
+      - { field: profile.commute_mode, op: "==", value: two_wheeler }
+  boosts: { household_has: [] }
+  effort: 2
+  cost_band: low
+  impact_model: commute_change
+  to_mode: bus_metro
+  steps:
+    en: ["Move the days you can onto metro or bus.", "The plan shows a monthly emissions scenario, not a citywide AQI change."]
+    hi: ["जितने दिन हो सकें मेट्रो या बस लें।", "योजना मासिक उत्सर्जन का परिदृश्य दिखाती है, शहर के AQI में बदलाव नहीं।"]
+  cautions:
+    en: ["On severe days a mask still helps at the kerb and on the platform."]
+    hi: ["गंभीर दिन पर फुटपाथ और प्लेटफ़ॉर्म पर मास्क उपयोगी है।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "DESNZ greenhouse gas conversion factors 2025", url: "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025" }
+- id: carpool
+  category: commute
+  title: { en: "Share the car on commute days", hi: "यात्रा के दिन कार साझा करें" }
+  applies_when:
+    all:
+      - { field: profile.commute_mode, op: "==", value: car }
+  boosts: { household_has: [] }
+  effort: 2
+  cost_band: free
+  impact_model: commute_change
+  to_mode: carpool
+  steps:
+    en: ["One shared car replaces a second cold start.", "Fix the days in advance."]
+    hi: ["साझा कार दूसरी कोल्ड स्टार्ट हटाती है।", "दिन पहले तय कर लें।"]
+  cautions:
+    en: ["The emissions cut assumes the other person would have driven alone."]
+    hi: ["उत्सर्जन में कमी इस मान पर है कि दूसरा व्यक्ति अकेले गाड़ी चलाता।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "DESNZ conversion factors 2025, passenger car", url: "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025" }
+- id: combine_errands
+  category: commute
+  title: { en: "Combine errands into one trip", hi: "कामों को एक यात्रा में जोड़ें" }
+  applies_when:
+    any:
+      - { field: profile.commute_mode, op: "==", value: car }
+      - { field: profile.commute_mode, op: "==", value: two_wheeler }
+  boosts: { household_has: [] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Chain stops so the engine starts once.", "Do it in a cleaner hour if you can."]
+    hi: ["रुकावटें जोड़ें ताकि इंजन एक बार चले।", "हो सके तो साफ घंटे में जाएँ।"]
+  cautions:
+    en: ["Cold starts pollute more than a warm engine. Fewer starts help."]
+    hi: ["ठंडी स्टार्ट गर्म इंजन से ज़्यादा प्रदूषित करती है। कम स्टार्ट मदद करते हैं।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "DESNZ conversion factors 2025 methodology, road vehicles", url: "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025" }
+- id: avoid_idling
+  category: commute
+  title: { en: "Do not idle the engine", hi: "इंजन को बेकार न चलाएँ" }
+  applies_when:
+    any:
+      - { field: profile.commute_mode, op: "==", value: car }
+      - { field: profile.commute_mode, op: "==", value: two_wheeler }
+  boosts: { household_has: [child] }
+  effort: 1
+  cost_band: free
+  impact_model: qualitative
+  steps:
+    en: ["Switch off if you will wait more than a minute.", "Idling at the school gate piles up exhaust where children stand."]
+    hi: ["एक मिनट से ज़्यादा रुकना हो तो इंजन बंद करें।", "स्कूल गेट पर खड़ी गाड़ी बच्चों के पास धुआँ जमाती है।"]
+  cautions:
+    en: ["Follow local traffic rules when you stop."]
+    hi: ["रुकते समय स्थानीय यातायात नियम मानें।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB guidance culture on vehicular pollution", url: "https://cpcb.nic.in/vehicular-exhaust/" }
+- id: valid_puc
+  category: commute
+  title: { en: "Keep a valid pollution certificate", hi: "वैध प्रदूषण प्रमाणपत्र रखें" }
+  applies_when:
+    any:
+      - { field: profile.commute_mode, op: "==", value: car }
+      - { field: profile.commute_mode, op: "==", value: two_wheeler }
+  boosts: { household_has: [] }
+  effort: 1
+  cost_band: low
+  impact_model: qualitative
+  steps:
+    en: ["Check the PUC date.", "Service the vehicle if it smokes."]
+    hi: ["PUC की तारीख देखें।", "धुआँ हो तो सर्विस कराएँ।"]
+  cautions:
+    en: ["A certificate is a check, not proof the trip is clean."]
+    hi: ["प्रमाणपत्र जाँच है, यात्रा के साफ होने का प्रमाण नहीं।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB vehicular exhaust and PUC programme", url: "https://cpcb.nic.in/vehicular-exhaust/" }
+- id: ev_or_cycle_when_clean
+  category: commute
+  title: { en: "Cycle or take a short EV trip when the air allows", hi: "हवा अनुमति दे तो साइकिल या छोटी EV यात्रा करें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: "<=", value: 2 }
+      - { field: profile.commute_km_one_way, op: "<=", value: 8 }
+  boosts: { household_has: [] }
+  effort: 2
+  cost_band: medium
+  impact_model: commute_change
+  to_mode: cycle
+  steps:
+    en: ["Use the clean window for a short cycle.", "Skip cycling when the avoid-window is on."]
+    hi: ["छोटी साइकिल यात्रा साफ समय में करें।", "गंदे समय में साइकिल न चलाएँ।"]
+  cautions:
+    en: ["Do not cycle in severe air just to save fuel."]
+    hi: ["ईंधन बचाने के लिए गंभीर हवा में साइकिल न चलाएँ।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "WHO air quality guidelines (2021) and DESNZ EV factor 2025", url: "https://www.who.int/publications/i/item/9789240034228" }
+- id: rwa_waste_burning
+  category: community
+  title: { en: "Ask the society to stop waste burning", hi: "सोसाइटी से कचरा जलाना बंद करवाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [infant, respiratory] }
+  effort: 2
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["Report open burning to the resident association.", "Point them at the solid-waste rules that ban it."]
+    hi: ["खुले में जलाने की शिकायत निवासी संघ से करें।", "उन्हें ठोस कचरा नियमों की याद दिलाएँ।"]
+  cautions:
+    en: ["One report does not change city AQI. It removes a local plume."]
+    hi: ["एक शिकायत शहर का AQI नहीं बदलती। वह स्थानीय धुआँ हटाती है।"]
+  evidence:
+    level: strong
+    sources:
+      - { name: "Solid Waste Management Rules, Government of India", url: "https://cpcb.nic.in/rules-2/" }
+- id: construction_dust
+  category: community
+  title: { en: "Ask sites to cover construction dust", hi: "निर्माण स्थल से धूल ढकने को कहें" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [child, respiratory] }
+  effort: 2
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["Note uncovered sand and dry cutting.", "Ask for covering, wetting, and wheel washing."]
+    hi: ["खुली रेत और सूखी कटाई नोट करें।", "ढकने, भिगोने और पहिए धोने को कहें।"]
+  cautions:
+    en: ["Dust rules help local PM10. They are not a personal exposure number."]
+    hi: ["धूल के नियम स्थानीय PM10 में मदद करते हैं। यह निजी एक्सपोज़र अंक नहीं है।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB dust mitigation guidance for construction", url: "https://cpcb.nic.in/air-pollution/" }
+- id: dg_set_inverter
+  category: community
+  title: { en: "Prefer inverters over diesel generator sets", hi: "डीज़ल जनरेटर की जगह इनवर्टर अपनाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [infant, older_adult] }
+  effort: 3
+  cost_band: high
+  impact_model: community
+  steps:
+    en: ["Ask the society to limit DG runtime in smog.", "Charge inverters when power is available."]
+    hi: ["सोसाइटी से धुंध में DG का समय घटाने को कहें।", "बिजली होने पर इनवर्टर चार्ज करें।"]
+  cautions:
+    en: ["A diesel set next to the block is a direct local source."]
+    hi: ["ब्लॉक के पास डीज़ल सेट सीधा स्थानीय स्रोत है।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB emission limits for diesel generator sets", url: "https://cpcb.nic.in/genset-emission-standards/" }
+- id: school_aqi_policy
+  category: community
+  title: { en: "Set a school outdoor-play rule by AQI band", hi: "स्कूल में AQI बैंड के अनुसार बाहरी खेल का नियम रखें" }
+  applies_when:
+    all:
+      - { field: household.has_child, op: "==", value: true }
+  boosts: { household_has: [child, infant] }
+  effort: 2
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["Agree the band where outdoor sports move inside.", "Post it where parents can read it."]
+    hi: ["वह बैंड तय करें जब बाहरी खेल अंदर जाए।", "इसे वहाँ लगाएँ जहाँ अभिभावक पढ़ सकें।"]
+  cautions:
+    en: ["Use the same bands as the public index so staff do not invent a new scale."]
+    hi: ["वही सार्वजनिक बैंड रखें ताकि स्टाफ नया पैमाना न गढ़े।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB AQI categories and health statements", url: "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf" }
+- id: carpool_board
+  category: community
+  title: { en: "Put up a society carpool board", hi: "सोसाइटी में कारपूल बोर्ड लगाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 1 }
+  boosts: { household_has: [] }
+  effort: 2
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["List common destinations and times.", "Keep phone numbers off a public wall. Use a closed group."]
+    hi: ["आम गंतव्य और समय लिखें।", "सार्वजनिक दीवार पर फ़ोन न लिखें। बंद समूह रखें।"]
+  cautions:
+    en: ["Do not post personal data on a noticeboard."]
+    hi: ["नोटिस बोर्ड पर निजी जानकारी न लगाएँ।"]
+  evidence:
+    level: low
+    sources:
+      - { name: "DESNZ car factor used only as a scenario for shared trips", url: "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2025" }
+- id: office_shift_hours
+  category: community
+  title: { en: "Shift office hours off the smog peak", hi: "ऑफिस के घंटे धुंध की चोटी से हटाएँ" }
+  applies_when:
+    all:
+      - { field: air.smog_trap_level, op: "!=", value: low }
+  boosts: { household_has: [respiratory] }
+  effort: 3
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["Ask whether start time can move out of the worst hour.", "Pair it with the commute window."]
+    hi: ["पूछें कि शुरुआत सबसे बुरे घंटे से हट सकती है या नहीं।", "इसे यात्रा की साफ समय-सीमा से जोड़ें।"]
+  cautions:
+    en: ["A schedule change helps only the people who can use it."]
+    hi: ["समय बदलना उन्हीं की मदद करता है जो उसका उपयोग कर सकते हैं।"]
+  evidence:
+    level: low
+    sources:
+      - { name: "AirAlly smog-trap heuristic, documented as not a calibrated model", url: "https://open-meteo.com/en/docs" }
+- id: neighbourhood_notice
+  category: community
+  title: { en: "Post the one-page community brief", hi: "एक पन्ने का सामुदायिक नोटिस लगाएँ" }
+  applies_when:
+    all:
+      - { field: air.aqi_severity, op: ">=", value: 2 }
+  boosts: { household_has: [older_adult, infant] }
+  effort: 1
+  cost_band: free
+  impact_model: community
+  steps:
+    en: ["Print the brief in English and Hindi.", "Put the threshold ladder where people already look."]
+    hi: ["नोटिस अंग्रेज़ी और हिन्दी में छापें।", "सीमा-सीढ़ी वहाँ लगाएँ जहाँ लोग पहले से देखते हैं।"]
+  cautions:
+    en: ["Say that figures are household scenarios, not a promise about city AQI."]
+    hi: ["लिखें कि अंक घर के परिदृश्य हैं, शहर के AQI का वादा नहीं।"]
+  evidence:
+    level: moderate
+    sources:
+      - { name: "CPCB AQI communication approach", url: "https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf" }

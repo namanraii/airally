@@ -1,0 +1,10 @@
+@media print {
+  body { background: #fff; color: #000; }
+  .mast, .rail, .no-print, .skip, .tools { display: none !important; }
+  .frame { display: block; padding: 0; }
+  .page > * { display: none !important; }
+  .page > .split { display: block !important; }
+  .split > * { display: none !important; }
+  .community-sheet { display: block !important; border: 0; box-shadow: none; }
+  @page { size: A4; margin: 14mm; }
+}

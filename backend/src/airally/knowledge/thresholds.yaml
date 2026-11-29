@@ -1,0 +1,88 @@
+# Breakpoints are [concentration_low, concentration_high, index_low, index_high].
+# NAQI bands follow CPCB integer tables. A 1-unit gap (30 then 31) is the published table.
+aqi:
+  naqi_in:
+    source: "CPCB National Air Quality Index health breakpoints (Good 0-50, Satisfactory 51-100, Moderately polluted 101-200, Poor 201-300, Very poor 301-400, Severe 401-500). About AQI: https://airquality.cpcb.gov.in/ccr_docs/About_AQI.pdf and calculation note https://app.cpcbccr.com/ccr_docs/How_AQI_Calculated.pdf"
+    year: 2014
+    pm2_5: [[0, 30, 0, 50], [31, 60, 51, 100], [61, 90, 101, 200], [91, 120, 201, 300], [121, 250, 301, 400], [251, 500, 401, 500]]
+    pm10: [[0, 50, 0, 50], [51, 100, 51, 100], [101, 250, 101, 200], [251, 350, 201, 300], [351, 430, 301, 400], [431, 800, 401, 500]]
+    no2: [[0, 40, 0, 50], [41, 80, 51, 100], [81, 180, 101, 200], [181, 280, 201, 300], [281, 400, 301, 400], [401, 1000, 401, 500]]
+    o3: [[0, 50, 0, 50], [51, 100, 51, 100], [101, 168, 101, 200], [169, 208, 201, 300], [209, 748, 301, 400], [749, 1200, 401, 500]]
+    averaging: { pm2_5: 24, pm10: 24, no2: 24, o3: 8 }
+  us_epa:
+    source: "40 CFR Appendix G to Part 58, Uniform Air Quality Index, as amended by the 2024 PM2.5 AQI revision (EPA fact sheet, 7 February 2024; breakpoints effective 6 May 2024). PM2.5 24-hour: 0.0-9.0, 9.1-35.4, 35.5-55.4, 55.5-125.4, 125.5-225.4, 225.5-325.4. Ozone and NO2 breakpoints from the same appendix. https://www.law.cornell.edu/cfr/text/40/appendix-G_to_part_58"
+    year: 2024
+    pm2_5: [[0.0, 9.0, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 125.4, 151, 200], [125.5, 225.4, 201, 300], [225.5, 325.4, 301, 500]]
+    pm10: [[0, 54, 0, 50], [55, 154, 51, 100], [155, 254, 101, 150], [255, 354, 151, 200], [355, 424, 201, 300], [425, 604, 301, 500]]
+    no2_ppb: [[0, 53, 0, 50], [54, 100, 51, 100], [101, 360, 101, 150], [361, 649, 151, 200], [650, 1249, 201, 300], [1250, 2049, 301, 500]]
+    o3_ppm: [[0.000, 0.054, 0, 50], [0.055, 0.070, 51, 100], [0.071, 0.085, 101, 150], [0.086, 0.105, 151, 200], [0.106, 0.200, 201, 300], [0.201, 0.604, 301, 500]]
+    averaging: { pm2_5: 24, pm10: 24, no2: 1, o3: 8 }
+    truncate: { pm2_5: 1, pm10: 0, no2_ppb: 0, o3_ppm: 3 }
+    gas_conversion:
+      source: "US EPA concentration conversion at 25 C and 1 atm: ppb = µg/m³ × 24.45 / molecular weight."
+      no2_molecular_weight: 46.0055
+      o3_molecular_weight: 48.0
+      molar_volume_l: 24.45
+  severity_ladder:
+    naqi_in: [50, 100, 200, 300, 400]
+    us_epa: [50, 100, 150, 200, 300]
+  categories:
+    naqi_in:
+      - { severity: 0, key: good, icon: circle, en: Good, hi: अच्छा }
+      - { severity: 1, key: satisfactory, icon: square, en: Satisfactory, hi: संतोषजनक }
+      - { severity: 2, key: moderate, icon: triangle, en: Moderate, hi: मध्यम }
+      - { severity: 3, key: poor, icon: diamond, en: Poor, hi: खराब }
+      - { severity: 4, key: very_poor, icon: hexagon, en: Very Poor, hi: बहुत खराब }
+      - { severity: 5, key: severe, icon: octagon, en: Severe, hi: गंभीर }
+    us_epa:
+      - { severity: 0, key: good, icon: circle, en: Good, hi: अच्छा }
+      - { severity: 1, key: moderate, icon: square, en: Moderate, hi: मध्यम }
+      - { severity: 2, key: sensitive, icon: triangle, en: Unhealthy for Sensitive Groups, hi: संवेदनशील समूहों के लिए अस्वस्थ }
+      - { severity: 3, key: unhealthy, icon: diamond, en: Unhealthy, hi: अस्वस्थ }
+      - { severity: 4, key: very_unhealthy, icon: hexagon, en: Very Unhealthy, hi: बहुत अस्वस्थ }
+      - { severity: 5, key: hazardous, icon: octagon, en: Hazardous, hi: खतरनाक }
+sensitivity_shift:
+  standard: 0
+  sensitive: 1
+  high: 1
+outdoor_limit_severity: 3
+activity_hours: { start: 6, end: 21 }
+window_lengths: { ventilation: 1, exercise: 2, commute: 1, horizon: 48 }
+commute_hours: [[7, 10], [17, 20]]
+stagnation:
+  status: heuristic
+  source: "Heuristic only, not a calibrated forecast. It combines low wind, cold air, high humidity, and shallow mixing, the conditions described in winter stagnation literature and in public smog advisories. Weights are AirAlly design choices, not an official index."
+  year: 2026
+  weights: { low_wind: 0.4, cold: 0.2, humidity: 0.15, shallow_mixing: 0.25 }
+  low_wind_kmh: 8
+  cold_c: 12
+  cold_span_c: 15
+  humidity_start: 60
+  humidity_span: 40
+  mixing_height_m: 800
+  level_elevated: 40
+  level_high: 70
+  trend_half_delta_ug: 5
+ranking:
+  effort_weight: { "1": 1.0, "2": 1.4, "3": 2.0 }
+  cost_penalty: { free: 1.0, low: 1.1, medium: 1.3, high: 1.7 }
+  max_per_category_top8: 2
+  top_n: 8
+  sensitivity_multipliers:
+    infant: 1.4
+    child: 1.15
+    older_adult: 1.35
+    respiratory: 1.5
+    heart: 1.3
+    pregnant: 1.25
+pollutant_labels:
+  pm2_5: PM2.5
+  pm10: PM10
+  no2: NO2
+  o3: O3
+confidence_label:
+  en: "Model estimate from CAMS via Open-Meteo, not a ground monitor."
+  hi: "यह CAMS मॉडल का अनुमान है (Open-Meteo), ज़मीनी मॉनिटर नहीं।"
+disclaimer:
+  en: "Precautionary public-health guidance, not a diagnosis or a medical device. For severe symptoms use local emergency services (112 in India)."
+  hi: "यह सावधानी वाली जन-स्वास्थ्य जानकारी है, निदान या दवा नहीं। गंभीर लक्षण हों तो स्थानीय आपात सेवा (भारत में 112) को संपर्क करें।"

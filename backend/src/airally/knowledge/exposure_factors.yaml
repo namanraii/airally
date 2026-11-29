@@ -1,0 +1,78 @@
+# Short-term inhalation rates converted from m3/minute to m3/hour (× 60).
+# Source table: US EPA Exposure Factors Handbook 2011, Chapter 6, Table 6-2,
+# recommended short-term means, males and females combined.
+# https://www.epa.gov/expobox/exposure-factors-handbook-chapter-6
+inhalation_m3_per_h:
+  source: "US EPA Exposure Factors Handbook (2011), Chapter 6, Table 6-2, mean short-term inhalation, m3/minute × 60."
+  year: 2011
+  status: sourced
+  infant:
+    rest: { value: 0.186, source: "EFH 2011 Table 6-2 sedentary/passive, birth to <1 year, 3.1e-3 m3/min", year: 2011, status: sourced }
+    light: { value: 0.456, source: "EFH 2011 Table 6-2 light intensity, birth to <1 year, 7.6e-3 m3/min", year: 2011, status: sourced }
+    vigorous: { value: 1.56, source: "EFH 2011 Table 6-2 high intensity, birth to <1 year, 2.6e-2 m3/min", year: 2011, status: sourced }
+  child:
+    rest: { value: 0.288, source: "EFH 2011 Table 6-2 sedentary/passive, 6 to <11 years, 4.8e-3 m3/min", year: 2011, status: sourced }
+    light: { value: 0.66, source: "EFH 2011 Table 6-2 light intensity, 6 to <11 years, 1.1e-2 m3/min", year: 2011, status: sourced }
+    vigorous: { value: 2.52, source: "EFH 2011 Table 6-2 high intensity, 6 to <11 years, 4.2e-2 m3/min", year: 2011, status: sourced }
+  adult:
+    rest: { value: 0.252, source: "EFH 2011 Table 6-2 sedentary/passive, 21 to <31 years, 4.2e-3 m3/min", year: 2011, status: sourced }
+    light: { value: 0.72, source: "EFH 2011 Table 6-2 light intensity, 21 to <31 years, 1.2e-2 m3/min", year: 2011, status: sourced }
+    vigorous: { value: 3.0, source: "EFH 2011 Table 6-2 high intensity, 21 to <31 years, 5.0e-2 m3/min", year: 2011, status: sourced }
+  older_adult:
+    rest: { value: 0.294, source: "EFH 2011 Table 6-2 sedentary/passive, 61 to <71 years, 4.9e-3 m3/min", year: 2011, status: sourced }
+    light: { value: 0.72, source: "EFH 2011 Table 6-2 light intensity, 61 to <71 years, 1.2e-2 m3/min", year: 2011, status: sourced }
+    vigorous: { value: 2.82, source: "EFH 2011 Table 6-2 high intensity, 61 to <71 years, 4.7e-2 m3/min", year: 2011, status: sourced }
+respirator:
+  fit_adjusted_protection:
+    value: 0.9
+    low: 0.5
+    high: 0.9
+    source: "OSHA 29 CFR 1910.134 Table 1: assigned protection factor 10 for a filtering facepiece, so the assigned reduction is 1 - 1/10 = 0.9. The low end 0.5 is a conservative community-fit bound because an untested fit can be worse than the assigned factor. This is not the 95 percent laboratory filter rating."
+    year: 2011
+    status: sourced
+    notes: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.134"
+indoor:
+  source_summary: "Single-zone steady state. Parameters are published ranges, not a measurement of the user's room."
+  penetration:
+    value: 0.9
+    low: 0.7
+    high: 1.0
+    source: "Chen and Zhao, Atmospheric Environment 45 (2011), review of indoor/outdoor particles: PM2.5 penetration for residences commonly falls around 0.7 to 1."
+    year: 2011
+    status: sourced
+  deposition_per_h:
+    value: 0.4
+    low: 0.2
+    high: 0.7
+    source: "Riley, McKone, Lai and Nazaroff, Environmental Science and Technology 36 (2002), size-dependent indoor particle loss. 0.4 per hour is a central PM2.5 deposition rate inside the reported range."
+    year: 2002
+    status: sourced
+  air_exchange_per_h:
+    tight: { value: 0.3, low: 0.2, high: 0.5, source: "US EPA Exposure Factors Handbook 2011 Chapter 19 residential air-exchange distribution, lower band.", year: 2011, status: sourced }
+    average: { value: 0.6, low: 0.4, high: 1.0, source: "US EPA Exposure Factors Handbook 2011 Chapter 19, central residential air-exchange band.", year: 2011, status: sourced }
+    leaky: { value: 1.5, low: 1.0, high: 2.5, source: "US EPA Exposure Factors Handbook 2011 Chapter 19, upper residential air-exchange band.", year: 2011, status: sourced }
+  room_height_m:
+    value: 2.75
+    source: "Planning assumption for a finished residential floor-to-ceiling height used only to turn floor area into volume. National Building Code of India practice for habitable rooms is in this range; the user's real height may differ."
+    year: 2016
+    status: sourced
+  purifier_target_ach:
+    value: 4.8
+    source: "AHAM AC-1 room-size method is about 4.8 air changes per hour (CADR in cfm × 1.55 ≈ room square feet at an 8-foot ceiling). US EPA Guide to Air Cleaners in the Home tells users to match CADR to room size. https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home"
+    year: 2018
+    status: sourced
+  corsi_box_cadr_m3h:
+    value: 400
+    low: 250
+    high: 550
+    source: "DIY box-fan plus MERV-13 filters (Corsi-Rosenthal). Published university tests cluster around a few hundred cubic metres per hour depending on fan speed and filter count. The range is the scenario, not a lab test of the user's box. EPA discusses DIY air cleaners in its home air-cleaner guidance."
+    year: 2022
+    status: sourced
+  seal_exchange_factor:
+    value: 0.7
+    low: 0.6
+    high: 0.85
+    source: "Sealing gaps is modelled as a 15 to 40 percent cut in air exchange (central factor 0.7). Direction is consistent with smoke-intrusion guidance to close and seal; the percent is a scenario band, not a blower-door test."
+    year: 2021
+    status: sourced
+    notes: "https://www.epa.gov/indoor-air-quality-iaq/wildfires-and-indoor-air-quality"
