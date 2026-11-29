@@ -4,7 +4,11 @@ AirAlly turns live air-quality and weather data into a personalised, quantified 
 
 The engine computes. The language model explains. The model never invents a number: it writes `[[fact:window.exercise.start]]` and the server fills the slot from tested code.
 
-Live URL: deploy with `scripts/deploy.sh` (Cloud Run, `asia-south1`). The script prints the URL only after `scripts/live_check.py` passes. Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+Live app: https://airally-namanraiis-projects.vercel.app
+
+Demo video: https://airally-namanraiis-projects.vercel.app/demo.mp4
+
+Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## Problem → features
 
