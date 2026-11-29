@@ -1,5 +1,7 @@
 """One structured call, one repair, then the rule narrative."""
 
+from typing import Literal
+
 from airally.ai.base import LLMClient
 from airally.ai.breaker import Breaker
 from airally.ai.fallback import fallback_narrative
@@ -21,7 +23,7 @@ class Advisor:
         self._max_tokens = max_tokens
         self.calls = 0
 
-    async def narrate(self, facts: PlanFacts, slots: dict[str, str]) -> tuple[PlanNarrative, str]:
+    async def narrate(self, facts: PlanFacts, slots: dict[str, str]) -> tuple[PlanNarrative, Literal["gemini", "rules"]]:
         """Why: callers always get a narrative, and the source badge says who wrote it."""
         if not self._breaker.allow():
             return fallback_narrative(facts, slots), "rules"

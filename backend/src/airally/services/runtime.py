@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime, timedelta
-from typing import TypeVar
+from typing import Literal, TypeVar
 
 from pydantic import BaseModel
 
@@ -74,7 +74,7 @@ class Services:
             windows=windows,
             series_pm25=[round(point.pm2_5 or pm, 1) for point in future],
             series_time=[point.time[11:16] for point in future],
-            freshness=freshness,  # type: ignore[arg-type]
+            freshness=freshness,
             age_minutes=age,
             confidence_label=str(text["confidence_label"]["en"]),
             scale=scale,
@@ -121,8 +121,8 @@ class Services:
             facts=facts,
             narrative=narrative,
             meta=PlanMeta(
-                narrative_source=source,  # type: ignore[arg-type]
-                data_freshness=freshness,  # type: ignore[arg-type]
+                narrative_source=source,
+                data_freshness=freshness,
                 data_age_minutes=age,
                 cache="miss",
                 disclaimer=str(text["disclaimer"][lang]),
@@ -131,7 +131,7 @@ class Services:
             ),
         )
 
-    async def _air(self, lat: float, lon: float) -> tuple[Series, str, int]:
+    async def _air(self, lat: float, lon: float) -> tuple[Series, Literal["fresh", "stale"], int]:
         key = (round_coord(lat), round_coord(lon))
         try:
             series = await self.air_cache.get_or_load(key, lambda: self.air.hourly(key[0], key[1]))

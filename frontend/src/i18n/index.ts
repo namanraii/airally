@@ -2,6 +2,7 @@ import { en, type MessageKey } from "./en";
 import { hi } from "./hi";
 
 export type Language = "en" | "hi";
+export type Copy = (key: MessageKey) => string;
 
 const dictionaries = { en, hi };
 
